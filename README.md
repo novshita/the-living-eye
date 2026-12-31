@@ -2,6 +2,8 @@
 
 ### A Cinematic ASCII Art Experience
 
+**Live:** https://novshita.github.io/the-living-eye/ (desktop Chrome recommended; add `?debug` for the FPS counter)
+
 The Living Eye is an experimental, browser-based creative coding project that transforms a realistic human eye into an immersive ASCII art experience.
 
 The project combines 3D rendering, procedural animation, custom shaders, and character-based visual rendering to create a cinematic journey from a living human eye into a mysterious cosmic universe.
@@ -206,7 +208,7 @@ npm run preview
 
 ### Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site with the repository name as the base path and publishes it to GitHub Pages. One-time setup: in the repository's Settings → Pages, set **Source** to **GitHub Actions**. The site then lives at `https://<user>.github.io/<repository>/`.
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site with the repository name as the base path and publishes it to GitHub Pages. One-time setup: in the repository's Settings → Pages, set **Source** to **GitHub Actions**. The site lives at https://novshita.github.io/the-living-eye/.
 
 ---
 
