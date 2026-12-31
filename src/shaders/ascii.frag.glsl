@@ -5,11 +5,17 @@ uniform sampler2D uGlyphs;  // single-row glyph strip, sparse -> dense
 uniform vec2 uGrid;         // columns, rows
 uniform float uGlyphCount;
 uniform float uExposure;   // 0 = darkness, 1 = full; drives the Scene 01 emergence
+uniform float uWarp;       // 0..1 radial stretch for the zoom and tunnel
+uniform float uAspect;     // width / height
 varying vec2 vUv;
 
 void main() {
-  vec2 cell = floor(vUv * uGrid);
-  vec2 inCell = fract(vUv * uGrid);
+  // Radial warp: pull samples toward the centre so characters stretch outward. Monotone while uWarp <= 1.
+  vec2 d = vUv - 0.5;
+  float rad = length(vec2(d.x * uAspect, d.y));
+  vec2 uv = 0.5 + d * (1.0 - uWarp * 0.5 * rad);
+  vec2 cell = floor(uv * uGrid);
+  vec2 inCell = fract(uv * uGrid);
   vec3 scene = texture2D(uScene, (cell + 0.5) / uGrid).rgb;
 
   // Perceptual luminance; the scene texture is linear so lift it before quantising.

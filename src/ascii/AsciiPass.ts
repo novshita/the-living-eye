@@ -9,11 +9,14 @@ import frag from '../shaders/ascii.frag.glsl?raw'
  * cell's luminance to a glyph from the atlas.
  */
 export class AsciiPass {
-  private readonly atlas: GlyphAtlas
+  private atlas: GlyphAtlas
+  private width = 1
+  private height = 1
   private target: THREE.WebGLRenderTarget
   private readonly material: THREE.ShaderMaterial
   /** Tweened by the director; 0 is full darkness. */
   readonly exposure: THREE.IUniform<number>
+  readonly warp: THREE.IUniform<number>
   private readonly quadScene = new THREE.Scene()
   private readonly quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
 
@@ -37,20 +40,34 @@ export class AsciiPass {
         uGrid: { value: new THREE.Vector2(1, 1) },
         uGlyphCount: { value: this.atlas.count },
         uExposure: { value: 1 },
+        uWarp: { value: 0 },
+        uAspect: { value: 1 },
       },
       depthTest: false,
       depthWrite: false,
     })
     this.exposure = this.material.uniforms.uExposure
+    this.warp = this.material.uniforms.uWarp
     this.quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material))
   }
 
   /** Width/height in CSS px. The grid is derived from the glyph cell size. */
   setSize(width: number, height: number) {
+    this.width = width
+    this.height = height
     const cols = Math.max(1, Math.floor(width / this.atlas.cellWidth))
     const rows = Math.max(1, Math.floor(height / this.atlas.cellHeight))
     this.target.setSize(cols, rows)
     this.material.uniforms.uGrid.value.set(cols, rows)
+    this.material.uniforms.uAspect.value = width / height
+  }
+
+  /** Rebuilds the glyph atlas; used by adaptive density to coarsen the grid. */
+  setCellSize(cellSize: number) {
+    this.atlas.texture.dispose()
+    this.atlas = createGlyphAtlas(cellSize)
+    this.material.uniforms.uGlyphs.value = this.atlas.texture
+    this.setSize(this.width, this.height)
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera) {

@@ -11,6 +11,8 @@ export class EyeBehaviour {
   private lastPointer = -Infinity
   private nextIdle = 0
   private blinkTimer?: gsap.core.Tween
+  private blink?: gsap.core.Tween
+  private active = false
   private readonly onPointer = (e: PointerEvent) => {
     this.target.yaw = (e.clientX / innerWidth * 2 - 1) * MAX_YAW
     this.target.pitch = (1 - e.clientY / innerHeight * 2) * MAX_PITCH
@@ -24,17 +26,26 @@ export class EyeBehaviour {
   }
 
   start() {
+    this.active = true
     addEventListener('pointermove', this.onPointer)
     this.scheduleBlink()
   }
 
+  stop() {
+    this.active = false
+    removeEventListener('pointermove', this.onPointer)
+    this.blinkTimer?.kill()
+    this.blink?.kill()
+  }
+
   private scheduleBlink() {
     this.blinkTimer = gsap.delayedCall(gsap.utils.random(3, 7), () => {
-      gsap.to(this.eye.state, { open: 0, duration: 0.09, yoyo: true, repeat: 1, ease: 'power2.in', onComplete: () => this.scheduleBlink() })
+      this.blink = gsap.to(this.eye.state, { open: 0, duration: 0.09, yoyo: true, repeat: 1, ease: 'power2.in', onComplete: () => this.scheduleBlink() })
     })
   }
 
   update(dt: number, elapsed: number) {
+    if (!this.active) return
     const s = this.eye.state
     if (elapsed - this.lastPointer > IDLE_AFTER && elapsed > this.nextIdle) {
       this.target.yaw = gsap.utils.random(-0.6, 0.6) * MAX_YAW
@@ -49,8 +60,6 @@ export class EyeBehaviour {
   }
 
   dispose() {
-    removeEventListener('pointermove', this.onPointer)
-    this.blinkTimer?.kill()
-    gsap.killTweensOf(this.eye.state)
+    this.stop()
   }
 }

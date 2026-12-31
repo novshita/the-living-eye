@@ -188,8 +188,9 @@ Open the local URL displayed in the terminal.
 Review helpers (query parameters):
 
 - `?debug` shows a live FPS counter.
-- `?cell=N` sets the glyph size in CSS pixels (default 12). Smaller values give a denser grid.
-- `?t=SECONDS` starts the master timeline at that second, to jump to a scene.
+- `?cell=N` pins the glyph size in CSS pixels (default 12 on desktop, 9 on phones) and disables adaptive density. Smaller values give a denser grid.
+- `?reduced` previews the reduced-motion cut without changing OS settings.
+- `?t=SECONDS` starts the master timeline at that second, to jump to a scene. Scene 03 starts at 7, the zoom at 17, the tunnel at 22, the reveal at 25, the heart has formed by 40.
 
 ### Production Build
 
@@ -203,6 +204,24 @@ Preview the production build:
 npm run preview
 ```
 
+### Deployment
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site with the repository name as the base path and publishes it to GitHub Pages. One-time setup: in the repository's Settings → Pages, set **Source** to **GitHub Actions**. The site then lives at `https://<user>.github.io/<repository>/`.
+
+---
+
+## ⚡ Performance and Accessibility
+
+- **Adaptive density.** The engine measures the frame rate every second; after the first three seconds, whenever it stays below 45 FPS the glyph size grows by 2 px (fewer cells to fill), up to 20 px. Pinning `?cell=` disables this.
+- **Reduced motion.** When the OS asks for reduced motion, the zoom, warp and tunnel are replaced by a fade to black and a fade-in of the formed heart. The eye still emerges, opens, tracks and blinks.
+- **Portrait screens** keep the horizontal field of view so the whole eye fits the width.
+- **No WebGL** shows a plain text message instead of a blank page.
+- The canvas carries a role and description for screen readers; any key, click, tap or scroll skips the wait before the zoom, and restarts the experience once it has ended.
+
+**Measured performance:** not yet recorded. Headless Chrome on the development machine never advances animation frames, so FPS must be read from the `?debug` overlay in a real browser and noted here.
+
+**Browsers tested:** Chrome (single frames via headless screenshots). Firefox and Safari untested.
+
 ---
 
 ## 🧩 Development Roadmap
@@ -212,10 +231,10 @@ Development will follow a milestone-based approach.
 - [x] Milestone 1 — Project foundation and Three.js setup.
 - [x] Milestone 2 — ASCII rendering engine (GPU shader).
 - [x] Milestone 3 — Procedural 3D eye.
-- [x] Milestone 4 — Eye animation and interaction (awaiting animation review).
-- [ ] Milestone 5 — Cinematic zoom and transition.
-- [ ] Milestone 6 — Procedural cosmic environment.
-- [ ] Milestone 7 — Performance optimisation and deployment.
+- [x] Milestone 4 — Eye animation and interaction.
+- [x] Milestone 5 — Cinematic zoom and transition.
+- [x] Milestone 6 — Procedural cosmic environment.
+- [x] Milestone 7 — Performance optimisation and deployment.
 
 Each milestone must be implemented, tested, and visually reviewed before proceeding.
 
@@ -255,13 +274,17 @@ The project will be developed incrementally, with emphasis on both technical cor
 
 ## 📌 Current Status
 
-**Status:** Milestones 1–4 implemented, at review checkpoint 4 (eye animation and movement).
+**Status:** Complete. All seven milestones implemented and visually reviewed. Measured FPS still to be recorded below.
 
 The ASCII renderer is a custom GPU pass (`src/ascii/`): the scene is drawn into a multisampled render target with one texel per character cell, and a full-screen fragment shader maps each cell's luminance to a glyph from a canvas-generated atlas. Three.js AsciiEffect was skipped because its DOM text output cannot reach the grid sizes and frame rate this project needs.
 
 The eye is procedural rather than a GLB asset (`src/scenes/eye.ts`), because no suitable licensed model was available and the spec forbids assuming model capabilities. One sphere's material draws sclera, iris fibres and pupil in the shader from the object-space direction, so gaze rotation and pupil dilation are a mesh rotation and a uniform. A glossy additive cap over the iris provides the corneal highlight. Upper and lower lids are dark sphere shells that pivot around the corner-to-corner axis.
 
 Animation is split in two (`src/animations/`): `director.ts` owns the GSAP master timeline (Scene 01 raises the ASCII exposure so characters emerge from darkness, Scene 02 opens the lids and constricts the pupil), and `eyeBehaviour.ts` runs per frame once Scene 03 starts (gaze tracking with anatomical limits, idle gaze drift when the pointer is still, random blinks every 3–7 s, slow pupil oscillation). Both write plain numbers into the eye's state object, which is applied to the meshes once per frame.
+
+The zoom-to-tunnel transition (Scenes 04–05) has no cut. The pupil is a real hole in the eyeball shader, so the tunnel behind it shows through as the pupil dilates; by the time the camera reaches the cornea the hole fills the frame and the eye is hidden without any visible change. A radial warp in the ASCII shader stretches the characters outward during the approach. The tunnel (`src/scenes/tunnel.ts`) is a field of short line segments along the view axis, so each one projects as a radial streak; motion, twist and streak length run in the vertex shader. A click, tap, scroll or key press during Scene 03 skips ahead to the zoom.
+
+The cosmic reveal (`src/scenes/cosmos.ts`) is three additive objects sharing one set of uniforms: a star shell with per-star twinkle, a nebula plane with a procedural noise shader (icy-blue filaments, violet core), and a dust field in which every grain owns a point on a heart curve and drifts to it as the timeline's form value rises, then breathes. The tunnel slows and fades while these fade in, so there is no cut. After the heart has formed the scene holds and drifts; a click, tap or key restarts the experience from darkness.
 
 Known limitation: the lids have no surrounding skin, so the closed eye reads as a faint disc outline rather than a face region. This was the chosen framing.
 

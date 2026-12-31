@@ -26,6 +26,7 @@ const eyeballFragment = /* glsl */ `
   vec3 n = normalize(vEyePos);
   float r = acos(clamp(n.z, -1.0, 1.0)) / IRIS_ANGLE; // 0 at the centre, 1 at the limbus
   float a = atan(n.y, n.x);
+  if (r < uPupil) discard; // the pupil is a hole: the tunnel behind shows through as it dilates
 
   float fibers = 0.55 + 0.45 * sin(a * 64.0 + 2.0 * sin(a * 9.0 + r * 6.0) + r * 14.0);
   float crypts = 0.8 + 0.2 * sin(a * 23.0 - r * 30.0);
