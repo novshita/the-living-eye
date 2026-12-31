@@ -218,9 +218,9 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site 
 - **No WebGL** shows a plain text message instead of a blank page.
 - The canvas carries a role and description for screen readers; any key, click, tap or scroll skips the wait before the zoom, and restarts the experience once it has ended.
 
-**Measured performance:** not yet recorded. Headless Chrome on the development machine never advances animation frames, so FPS must be read from the `?debug` overlay in a real browser and noted here.
+**Measured performance:** 120 FPS at the default 12 px cell on the live site, read from the `?debug` overlay in Chrome on a macOS laptop with a 120 Hz display (31 Dec 2026). The frame rate is capped by the display refresh, so the renderer has headroom; adaptive density never engaged.
 
-**Browsers tested:** Chrome (single frames via headless screenshots). Firefox and Safari untested.
+**Browsers tested:** Chrome (live site and headless screenshots). Firefox and Safari untested.
 
 ---
 
@@ -274,7 +274,7 @@ The project will be developed incrementally, with emphasis on both technical cor
 
 ## 📌 Current Status
 
-**Status:** Complete. All seven milestones implemented and visually reviewed. Measured FPS still to be recorded below.
+**Status:** Complete. All seven milestones implemented, visually reviewed, deployed to GitHub Pages and measured at 120 FPS.
 
 The ASCII renderer is a custom GPU pass (`src/ascii/`): the scene is drawn into a multisampled render target with one texel per character cell, and a full-screen fragment shader maps each cell's luminance to a glyph from a canvas-generated atlas. Three.js AsciiEffect was skipped because its DOM text output cannot reach the grid sizes and frame rate this project needs.
 
