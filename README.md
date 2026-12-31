@@ -4,6 +4,10 @@
 
 **Live:** https://novshita.github.io/the-living-eye/ (desktop Chrome recommended; add `?debug` for the FPS counter)
 
+| The eye awake (t = 9 s) | The heart formed (t = 37 s) |
+| --- | --- |
+| ![The ASCII eye, open and looking at the viewer](docs/screenshots/eye.png) | ![Dust particles gathered into a heart inside the nebula](docs/screenshots/heart.png) |
+
 The Living Eye is an experimental, browser-based creative coding project that transforms a realistic human eye into an immersive ASCII art experience.
 
 The project combines 3D rendering, procedural animation, custom shaders, and character-based visual rendering to create a cinematic journey from a living human eye into a mysterious cosmic universe.
