@@ -12,6 +12,8 @@ export class AsciiPass {
   private readonly atlas: GlyphAtlas
   private target: THREE.WebGLRenderTarget
   private readonly material: THREE.ShaderMaterial
+  /** Tweened by the director; 0 is full darkness. */
+  readonly exposure: THREE.IUniform<number>
   private readonly quadScene = new THREE.Scene()
   private readonly quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
 
@@ -34,10 +36,12 @@ export class AsciiPass {
         uGlyphs: { value: this.atlas.texture },
         uGrid: { value: new THREE.Vector2(1, 1) },
         uGlyphCount: { value: this.atlas.count },
+        uExposure: { value: 1 },
       },
       depthTest: false,
       depthWrite: false,
     })
+    this.exposure = this.material.uniforms.uExposure
     this.quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material))
   }
 

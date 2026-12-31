@@ -189,6 +189,7 @@ Review helpers (query parameters):
 
 - `?debug` shows a live FPS counter.
 - `?cell=N` sets the glyph size in CSS pixels (default 12). Smaller values give a denser grid.
+- `?t=SECONDS` starts the master timeline at that second, to jump to a scene.
 
 ### Production Build
 
@@ -209,9 +210,9 @@ npm run preview
 Development will follow a milestone-based approach.
 
 - [x] Milestone 1 — Project foundation and Three.js setup.
-- [x] Milestone 2 — ASCII rendering engine (GPU shader; awaiting visual review and FPS measurement).
-- [ ] Milestone 3 — Realistic 3D eye integration.
-- [ ] Milestone 4 — Eye animation and interaction.
+- [x] Milestone 2 — ASCII rendering engine (GPU shader).
+- [x] Milestone 3 — Procedural 3D eye.
+- [x] Milestone 4 — Eye animation and interaction (awaiting animation review).
 - [ ] Milestone 5 — Cinematic zoom and transition.
 - [ ] Milestone 6 — Procedural cosmic environment.
 - [ ] Milestone 7 — Performance optimisation and deployment.
@@ -254,11 +255,15 @@ The project will be developed incrementally, with emphasis on both technical cor
 
 ## 📌 Current Status
 
-**Status:** Milestones 1–2 implemented, at review checkpoint 2 (initial ASCII rendering quality).
+**Status:** Milestones 1–4 implemented, at review checkpoint 4 (eye animation and movement).
 
 The ASCII renderer is a custom GPU pass (`src/ascii/`): the scene is drawn into a multisampled render target with one texel per character cell, and a full-screen fragment shader maps each cell's luminance to a glyph from a canvas-generated atlas. Three.js AsciiEffect was skipped because its DOM text output cannot reach the grid sizes and frame rate this project needs.
 
-The current subject is a lit test sphere; the eye model arrives in Milestone 3 (planned as a procedural eye so eyelids, iris and pupil are fully controllable).
+The eye is procedural rather than a GLB asset (`src/scenes/eye.ts`), because no suitable licensed model was available and the spec forbids assuming model capabilities. One sphere's material draws sclera, iris fibres and pupil in the shader from the object-space direction, so gaze rotation and pupil dilation are a mesh rotation and a uniform. A glossy additive cap over the iris provides the corneal highlight. Upper and lower lids are dark sphere shells that pivot around the corner-to-corner axis.
+
+Animation is split in two (`src/animations/`): `director.ts` owns the GSAP master timeline (Scene 01 raises the ASCII exposure so characters emerge from darkness, Scene 02 opens the lids and constricts the pupil), and `eyeBehaviour.ts` runs per frame once Scene 03 starts (gaze tracking with anatomical limits, idle gaze drift when the pointer is still, random blinks every 3–7 s, slow pupil oscillation). Both write plain numbers into the eye's state object, which is applied to the meshes once per frame.
+
+Known limitation: the lids have no surrounding skin, so the closed eye reads as a faint disc outline rather than a face region. This was the chosen framing.
 
 ---
 
